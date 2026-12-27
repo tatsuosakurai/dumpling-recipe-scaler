@@ -6,10 +6,15 @@
   --text: #24211d;
   --muted: #6e6458;
   --line: #ddd1c0;
+  --row-line: #eee5d8;
   --accent: #a43d2c;
   --accent-dark: #7f2e21;
-  --leaf: #356b4f;
+  --on-accent: #ffffff;
+  --button-hover: #f5ede0;
   --shadow: 0 18px 48px rgba(70, 47, 28, 0.12);
+  --card-shadow: 0 10px 24px rgba(70, 47, 28, 0.08);
+  --spring: cubic-bezier(0.2, 1.45, 0.35, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 * {
@@ -18,24 +23,60 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
   background:
     radial-gradient(circle at top left, rgba(164, 61, 44, 0.10), transparent 34rem),
     linear-gradient(135deg, #fffaf2 0%, var(--bg) 58%, #efe5d5 100%);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "YuGothic", "Segoe UI", sans-serif;
-  line-height: 1.6;
+  font: 1rem/1.6 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "YuGothic", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
 input {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  color: inherit;
   font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  min-height: 54px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-strong);
+  color: var(--accent-dark);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-radius 300ms var(--spring),
+    transform 220ms var(--spring),
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .app-shell {
   width: min(1120px, calc(100% - 32px));
-  margin: 0 auto;
-  padding: 40px 0;
+  margin-inline: auto;
+  padding-block: clamp(20px, 4vw, 40px);
 }
 
 .calculator {
@@ -43,17 +84,11 @@ input {
   grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
   gap: 32px;
   align-items: center;
-  padding: 32px;
+  padding: clamp(20px, 3.5vw, 32px);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 20px;
   background: rgba(255, 250, 242, 0.88);
   box-shadow: var(--shadow);
-}
-
-.controls {
-  display: grid;
-  gap: 16px;
-  width: 100%;
 }
 
 .dumpling-mark {
@@ -63,117 +98,194 @@ input {
   filter: drop-shadow(0 14px 20px rgba(70, 47, 28, 0.16));
 }
 
-.controls label {
-  color: var(--muted);
-  font-weight: 700;
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
 }
 
 .quantity-row {
+  --step-width: clamp(56px, 11vw, 84px);
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: var(--step-width) minmax(0, 1fr) var(--step-width);
   align-items: center;
-  gap: 14px;
+  gap: clamp(8px, 1.5vw, 14px);
 }
 
-.quantity-row span {
-  font-size: clamp(1.6rem, 4vw, 3rem);
+.quantity-row button {
+  min-height: 64px;
+  border-radius: 16px;
+}
+
+.quantity-field {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 92px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-strong);
+  cursor: text;
+  transition:
+    border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+
+.quantity-field:focus-within {
+  border-color: var(--accent);
+}
+
+.quantity-field span {
+  padding-top: 0.55em;
+  color: var(--text);
+  font-size: clamp(1.5rem, 3.4vw, 2.5rem);
   font-weight: 800;
 }
 
-.quantity-row input {
-  width: 100%;
-  min-height: 92px;
-  padding: 10px 20px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-strong);
+@media (hover: hover) {
+  .quantity-field:hover {
+    border-color: var(--accent);
+  }
+}
+
+#quantity {
+  appearance: textfield;
+  width: min(100%, 4.2ch);
+  min-width: 1.5ch;
+  max-width: 4.5ch;
+  border-radius: 12px;
+  background: transparent;
   color: var(--text);
-  font-size: clamp(3rem, 8vw, 5.5rem);
-  font-weight: 700;
+  font-size: clamp(3rem, 7.5vw, 5.25rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+@supports (field-sizing: content) {
+  #quantity {
+    width: auto;
+    field-sizing: content;
+  }
+}
+
+#quantity:focus-visible {
+  outline: none;
+}
+
+#quantity::-webkit-inner-spin-button,
+#quantity::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
 }
 
 .quick-actions {
   display: grid;
-  grid-template-columns: repeat(4, minmax(64px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
 }
 
-.quick-actions button {
-  min-height: 48px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-strong);
-  color: var(--accent-dark);
-  cursor: pointer;
-  font-weight: 700;
+.quick-actions button:first-child {
+  border-radius: 24px 10px 10px 24px;
 }
 
-.quick-actions button:hover,
-.quick-actions button:focus-visible {
+.quick-actions button:last-child {
+  border-radius: 10px 24px 24px 10px;
+}
+
+@media (hover: hover) {
+  button:enabled:where(:not([aria-pressed="true"])):hover {
+    border-color: var(--accent);
+    background: var(--button-hover);
+  }
+
+  .quick-actions button[aria-pressed="true"]:hover {
+    border-color: var(--accent-dark);
+    background: var(--accent-dark);
+  }
+}
+
+.quick-actions button[aria-pressed="true"],
+.quick-actions button:not(:disabled):active,
+.quantity-row button:not(:disabled):active {
   border-color: var(--accent);
-  outline: none;
+  border-radius: 32px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+button:not(:disabled):active {
+  transform: scale(0.96);
 }
 
 .recipe-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 22px;
+  align-items: start;
+  gap: 20px;
+  margin-top: 24px;
 }
 
 .recipe-card {
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 20px;
   background: var(--surface-strong);
-  box-shadow: 0 10px 24px rgba(70, 47, 28, 0.08);
+  box-shadow: var(--card-shadow);
 }
 
 .recipe-card header {
-  padding: 18px 18px 14px;
-  border-bottom: 1px solid var(--line);
+  padding: 18px 20px 14px;
   background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
 
 .recipe-card h2 {
   margin: 0;
-  font-size: 1.18rem;
-}
-
-.ingredient-list {
-  display: grid;
-  margin: 0;
-}
-
-.ingredient {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: baseline;
-  padding: 13px 18px;
-  border-bottom: 1px solid #eee5d8;
-}
-
-.ingredient:last-child {
-  border-bottom: 0;
-}
-
-.ingredient dt {
-  color: var(--muted);
+  font-size: 1.2rem;
   font-weight: 700;
 }
 
-.ingredient dd {
+.recipe-card dl {
+  margin: 0;
+}
+
+.recipe-card dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 13px 20px;
+}
+
+.recipe-card dl > div + div {
+  border-top: 1px solid var(--row-line);
+}
+
+.recipe-card dt {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.recipe-card dd {
   margin: 0;
   color: var(--text);
+  font-size: 1.0625rem;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
   text-align: right;
+  white-space: nowrap;
 }
 
 @media (max-width: 860px) {
   .calculator,
   .recipe-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .dumpling-mark {
@@ -181,26 +293,11 @@ input {
   }
 }
 
-@media (max-width: 520px) {
-  .app-shell {
-    width: min(100% - 20px, 1120px);
-    padding: 20px 0;
-  }
-
-  .calculator {
-    padding: 20px;
-  }
-
-  .quick-actions {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .ingredient {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
-
-  .ingredient dd {
-    text-align: left;
+@media (prefers-reduced-motion: reduce) {
+  button,
+  button:not(:disabled):active,
+  .quantity-field {
+    transition: none;
+    transform: none;
   }
 }
